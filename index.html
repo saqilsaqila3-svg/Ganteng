@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Catat & Hitung Transaksi ACC</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-image: url('One piece.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(15px); 
+            -webkit-backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            width: 100%;
+            max-width: 950px; /* Diperlebar agar muat bentuk tabel */
+        }
+
+        h2, h3 { 
+            color: #ffffff; 
+            font-weight: 800; 
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); 
+            margin-top: 0;
+        }
+        
+        h2 { text-align: center; font-size: 26px; margin-bottom: 20px;}
+        h3 { font-size: 18px; margin-top: 25px; border-bottom: 2px solid #fff; padding-bottom: 5px;}
+
+        /* Form Input Grid */
+        .input-grid { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px; 
+            margin-bottom: 15px; 
+        }
+
+        input { 
+            padding: 10px; 
+            border: 2px solid rgba(255, 255, 255, 0.5); 
+            border-radius: 6px; 
+            background: rgba(255, 255, 255, 0.95);
+            font-weight: 700; 
+            font-size: 14px;
+            color: #222;
+            outline: none;
+        }
+
+        input::placeholder { color: #666; font-weight: bold; }
+
+        .btn-main { 
+            width: 100%;
+            padding: 12px; 
+            background-color: #11998e; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 800; 
+            font-size: 15px;
+            cursor: pointer; 
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-main:hover { background-color: #38ef7d; }
+
+        /* Desain Tabel Data */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: 700;
+            color: #111;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #333;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        tr:hover { background-color: rgba(255, 255, 255, 1); }
+
+        /* Tombol Aksi di Tabel */
+        .btn-acc {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-acc:hover { background-color: #218838; }
+
+        .btn-del {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-del:hover { background-color: #c82333; }
+
+        /* Kotak Ringkasan Total */
+        .summary-box {
+            display: flex;
+            justify-content: space-between;
+            background: #fff;
+            padding: 12px;
+            border-radius: 0 0 8px 8px;
+            font-weight: 900;
+            font-size: 15px;
+            border-top: 2px solid #333;
+        }
+
+        .btn-reset-all {
+            background-color: #ea2027;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Pencatatan & Verifikasi ACC</h2>
+        
+        <!-- Input Form Lengkap -->
+        <div class="input-grid">
+            <input type="text" id="txNama" placeholder="Nama Barang...">
+            <input type="date" id="txTanggal">
+            <input type="number" id="txJumlah" placeholder="Jumlah (Qty)..." min="1">
+            <input type="number" id="txHarga" placeholder="Harga Satuan..." min="0">
+            <input type="number" id="txVoucher" placeholder="Potongan Voucher..." min="0" value="0">
+        </div>
+        <button class="btn-main" onclick="inputBaru()">MASUKKAN ANTREAN</button>
+
+        <!-- TABEL 1: BELUM ACC -->
+        <h3>⏳ Antrean Menunggu ACC</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">No</th>
+                        <th>Tanggal</th>
+                        <th>Nama Barang</th>
+                        <th>Qty</th>
+                        <th>Harga Satuan</th>
+                        <th>Voucher</th>
+                        <th>Subtotal</th>
+                        <th style="width: 120px; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelBelum">
+                    <!-- Data masuk ke sini lewat JS -->
+                </tbody>
+            </table>
+            <div class="summary-box">
+                <span>Total Antrean:</span>
+                <span id="totalBelum">Rp 0</span>
+            </div>
+        </div>
+
+        <!-- TABEL 2: SUDAH ACC -->
+        <h3>✔ Daftar Disetujui (ACC)</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">No</th>
+                        <th>Tanggal</th>
+                        <th>Nama Barang</th>
+                        <th>Qty</th>
+                        <th>Harga Satuan</th>
+                        <th>Voucher</th>
+                        <th>Subtotal</th>
+                        <th style="width: 70px; text-align: center;">Hapus</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelSudah">
+                    <!-- Data pindah ke sini lewat JS -->
+                </tbody>
+            </table>
+            <div class="summary-box" style="background-color: #e8f5e9;">
+                <span>Total Sah / Sukses ACC:</span>
+                <span id="totalSudah" style="color: #2e7d32;">Rp 0</span>
+            </div>
+        </div>
+
+        <button class="btn-main btn-reset-all" onclick="resetMutlak()">HAPUS PERMANEN SEMUA DATA</button>
+    </div>
+
+    <script>
+        // Ambil memori terpisah untuk antrean dan yang sudah di-ACC
+        let listBelum = JSON.parse(localStorage.getItem('dbBelumACC')) || [];
+        let listSudah = JSON.parse(localStorage.getItem('dbSudahACC')) || [];
+
+        // Menampilkan data saat halaman diakses
+        function renderHalaman() {
+            const tBelum = document.getElementById('tabelBelum');
+            const tSudah = document.getElementById('tabelSudah');
+            
+            tBelum.innerHTML = "";
+            tSudah.innerHTML = "";
+
+            let totalB = 0;
+            let totalS = 0;
+
+            // Render Tabel Menunggu ACC (Dengan nomor urut 1, 2, ...)
+            listBelum.forEach((item, index) => {
+                const subtotal = (item.jumlah * item.harga) - item.voucher;
+                totalB += subtotal;
+
+                tBelum.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${formatTgl(item.tanggal)}</td>
+                        <td>${item.nama.toUpperCase()}</td>
+                        <td>${item.jumlah}</td>
+                        <td>Rp ${item.harga.toLocaleString('id-ID')}</td>
+                        <td>Rp ${item.voucher.toLocaleString('id-ID')}</td>
+                        <td>Rp ${subtotal.toLocaleString('id-ID')}</td>
+                        <td style="text-align:center;">
+                            <button class="btn-acc" onclick="prosesACC(${index})">ACC ✔</button>
+                            <button class="btn-del" onclick="hapusAntrean(${index})">❌</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Render Tabel Sudah ACC (Dengan nomor urut 1, 2, ...)
+            listSudah.forEach((item, index) => {
+                const subtotal = (item.jumlah * item.harga) - item.voucher;
+                totalS += subtotal;
+
+                tSudah.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${formatTgl(item.tanggal)}</td>
+                        <td>${item.nama.toUpperCase()}</td>
+                        <td>${item.jumlah}</td>
+                        <td>Rp ${item.harga.toLocaleString('id-ID')}</td>
+                        <td>Rp ${item.voucher.toLocaleString('id-ID')}</td>
+                        <td>Rp ${subtotal.toLocaleString('id-ID')}</td>
+                        <td style="text-align:center;">
+                            <button class="btn-del" onclick="hapusSudah(${index})">🗑</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('totalBelum').innerText = "Rp " + totalB.toLocaleString('id-ID');
+            document.getElementById('totalSudah').innerText = "Rp " + totalS.toLocaleString('id-ID');
